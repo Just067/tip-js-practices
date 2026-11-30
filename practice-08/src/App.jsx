@@ -23,7 +23,6 @@ export default function App() {
   async function toggle(task) {
     setNotice('');
     if (await data.toggleTask(task)) {
-      // Черновик названия не сбрасывается; PATCH формы не отправляет completed.
       setNotice('Статус сохранён. Список обновляется.');
     }
   }
