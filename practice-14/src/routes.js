@@ -13,10 +13,24 @@ export function createRouter(store, { enableDebugReset = false } = {}) {
   const router = Router({ caseSensitive: true });
 
   router.get('/health', async (req, res) => {
-    if (!(await store.ping())) {
+    const ok = await store.ping();
+    if (!ok) {
       throw new Error('Некорректный ответ проверки БД.');
     }
-    res.json({ data: { status: 'ok', database: 'connected' } });
+    const memory = process.memoryUsage();
+    res.json({
+      data: {
+        status: 'ok',
+        database: 'connected',
+        uptime: Math.round(process.uptime() * 100) / 100,
+        memory: {
+          rss: memory.rss,
+          heapUsed: memory.heapUsed,
+          heapTotal: memory.heapTotal,
+          external: memory.external,
+        },
+      },
+    });
   });
 
   router.get('/categories', async (req, res) => {
